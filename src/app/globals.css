@@ -427,7 +427,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, label:has(input:focu
 }
 
 /* ================= ADMIN DASHBOARD (Google Forms Responses style) ================= */
-.gf-shell { padding: 24px 32px; max-width: 100%; overflow-x: hidden; }
+.gf-shell { padding: 24px 32px; max-width: 6xl; margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem; overflow-x: hidden; }
+@media (min-width: 640px) { .gf-shell { padding-left: 1.5rem; padding-right: 1.5rem; } }
 
 .gf-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 20px; }
 .gf-header-left { flex: 1; }
@@ -524,41 +525,46 @@ button:focus-visible, input:focus-visible, a:focus-visible, label:has(input:focu
 
 /* ---- Profile Distribution (Donut) ---- */
 .gf-profile-charts {
-  display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
 }
+@media (min-width: 640px) { .gf-profile-charts { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .gf-profile-charts { grid-template-columns: repeat(4, 1fr); } }
 .gf-profile-card {
+  border: 1.5px solid #e2e8ee;
+  border-radius: 12px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  text-align: center;
   gap: 10px;
-  min-width: 150px;
-  max-width: 200px;
+  background: #fff;
 }
-.gf-profile-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
+.gf-profile-header { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .gf-profile-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   border: 1.5px solid currentColor;
   color: currentColor;
   background: #fff;
+  white-space: nowrap;
 }
-.gf-profile-count { font-size: 12px; color: #66717c; font-weight: 600; white-space: nowrap; }
-.gf-donut-wrap { position: relative; width: 90px; height: 90px; }
+.gf-profile-count {
+  font-size: 13px;
+  color: #66717c;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.gf-donut-wrap { position: relative; width: 72px; height: 72px; margin: 0 auto 6px; }
 .gf-donut { width: 100%; height: 100%; transform: rotate(-90deg); }
-.gf-donut-bg { fill: none; stroke: #eef2f5; stroke-width: 8; }
+.gf-donut-bg { fill: none; stroke: #eef2f5; stroke-width: 7; }
 .gf-donut-fg { fill: none; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
 .gf-donut-center {
   position: absolute;
@@ -566,7 +572,7 @@ button:focus-visible, input:focus-visible, a:focus-visible, label:has(input:focu
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 800 16px/1 Manrope;
+  font: 700 14px/1 Manrope;
   color: #111;
 }
 .gf-profile-desc {
@@ -574,12 +580,18 @@ button:focus-visible, input:focus-visible, a:focus-visible, label:has(input:focu
   color: #66717c;
   text-align: center;
   line-height: 1.4;
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 /* ---- Overall Letter Share ---- */
-.gf-letter-share { display: flex; gap: 16px; }
-.gf-letter-item { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
+.gf-letter-share {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 640px) { .gf-letter-share { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .gf-letter-share { grid-template-columns: repeat(4, 1fr); } }
+.gf-letter-item { display: flex; flex-direction: column; gap: 6px; }
 .gf-letter-header { display: flex; justify-content: space-between; align-items: center; }
 .gf-letter-badge {
   font: 800 18px/1 Manrope;
@@ -595,42 +607,45 @@ button:focus-visible, input:focus-visible, a:focus-visible, label:has(input:focu
 /* ---- Per-question Cards ---- */
 .gf-question-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: 1fr;
   gap: 16px;
 }
+@media (min-width: 1024px) { .gf-question-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; } }
 .gf-q-card {
   background: #fafbfc;
   border: 1.5px solid #e2e8ee;
   border-radius: 12px;
-  padding: 14px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .gf-q-header { display: flex; justify-content: space-between; align-items: center; }
 .gf-q-number { font: 700 13px/1 Manrope; color: #66717c; letter-spacing: 1px; }
-.gf-q-total { font-size: 11.5px; color: #66717c; }
-.gf-q-title { font-size: 13px; color: #111; font-weight: 600; line-height: 1.4; margin: 0; }
-.gf-q-options { display: flex; flex-direction: column; gap: 6px; }
-.gf-q-option { display: flex; flex-direction: column; gap: 4px; }
+.gf-q-total { font-size: 12px; color: #66717c; }
+.gf-q-title { font-size: 14px; color: #111; font-weight: 600; line-height: 1.5; margin: 0; }
+.gf-q-options { display: flex; flex-direction: column; gap: 8px; }
+.gf-q-option { display: flex; flex-direction: column; gap: 6px; }
 .gf-q-option-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 10px;
 }
 .gf-q-letter {
-  font: 700 13px/1 Manrope;
+  font: 700 14px/1 Manrope;
   color: #111;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 6px;
   background: #fff;
   border: 1.5px solid #e2e8ee;
+  flex-shrink: 0;
 }
 .gf-q-letter-top { color: #c2410c; border-color: #c2410c; background: #fff7f1; }
-.gf-q-option-text { font-size: 12px; color: #333b44; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gf-q-count { font-size: 11.5px; font-weight: 700; color: #66717c; white-space: nowrap; }
-.gf-q-bar { height: 6px; background: #eef2f5; border-radius: 3px; overflow: hidden; }
-.gf-q-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.gf-q-option-text { font-size: 13px; color: #333b44; line-height: 1.4; }
+.gf-q-count { font-size: 12px; font-weight: 700; color: #66717c; white-space: nowrap; flex-shrink: 0; }
+.gf-q-bar { height: 7px; background: #eef2f5; border-radius: 4px; overflow: hidden; }
+.gf-q-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
 
 /* ---- Question Tab ---- */
 .gf-question-tab { display: flex; flex-direction: column; gap: 20px; }

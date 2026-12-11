@@ -273,7 +273,7 @@ export default function AdminPage() {
           onChange={(e) => setSearchTerm(e.target.value)}
         />
         <span className="gf-filter-count">
-          {filtered.length} of {totalResponses} response{totalResponses === 1 ? "" : "s"}
+          {filtered.length} of {totalResponses} {totalResponses === 1 ? "response" : "responses"}
         </span>
       </div>
 
@@ -316,7 +316,6 @@ export default function AdminPage() {
                       <span className="gf-profile-badge" style={{ color: info.color }}>
                         {info.label}
                       </span>
-                      <span className="gf-profile-count">{count} ({percentage}%)</span>
                     </div>
                     <div className="gf-donut-wrap">
                       <svg className="gf-donut" viewBox="0 0 80 80">
@@ -344,6 +343,7 @@ export default function AdminPage() {
                       </svg>
                       <div className="gf-donut-center">{percentage}%</div>
                     </div>
+                    <span className="gf-profile-count">{count} ({percentage}%)</span>
                     <p className="gf-profile-desc">{info.description}</p>
                   </div>
                 );
@@ -398,7 +398,7 @@ export default function AdminPage() {
                   <div key={q.id} className="gf-q-card">
                     <div className="gf-q-header">
                       <span className="gf-q-number">Q{q.id}</span>
-                      <span className="gf-q-total">{totalResponses} responses</span>
+                      <span className="gf-q-total">{totalResponses} {totalResponses === 1 ? "response" : "responses"}</span>
                     </div>
                     <div className="gf-q-title">{q.question}</div>
                     <div className="gf-q-options">
