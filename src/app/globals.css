@@ -425,3 +425,51 @@ button:focus-visible, input:focus-visible, a:focus-visible, label:has(input:focu
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Admin Dashboard */
+.admin-header { margin: 40px 0 30px; text-align: center; }
+.admin-header h1 { margin: 0 0 8px; font: 800 32px/1.2 Manrope; letter-spacing: -1px; color: #111; }
+.admin-subtitle { margin: 0; color: #66717c; font-size: 14px; letter-spacing: 1.1px; }
+
+.admin-stats { display: flex; gap: 16px; margin: 0 0 30px; }
+.stat-card { flex: 1; background: #fafbfc; border: 1.5px solid #e2e8ee; border-radius: 14px; padding: 20px; text-align: center; }
+.stat-number { font: 800 28px/1.2 Manrope; color: #111; }
+.stat-label { color: #66717c; font-size: 12px; letter-spacing: 1px; margin-top: 6px; }
+
+.admin-empty { text-align: center; padding: 60px 20px; color: #66717c; }
+.admin-empty p { margin: 0 0 10px; font-size: 16px; color: #111; }
+.admin-empty .muted { font-size: 14px; }
+
+.admin-table-wrap { overflow-x: auto; margin-bottom: 40px; }
+.admin-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; border: 1.5px solid #e2e8ee; }
+.admin-table th { background: #f5f7f9; color: #4b5661; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-align: left; padding: 14px 16px; border-bottom: 1.5px solid #e2e8ee; }
+.admin-table td { padding: 14px 16px; border-bottom: 1px solid #f0f3f6; font-size: 13px; color: #333b44; }
+.admin-table td.idx { font-weight: 700; color: #9aa3ad; width: 40px; }
+.admin-table td.name { font-weight: 600; color: #111; }
+.admin-table td.phone { font-family: ui-monospace, SFMono-Regular, monospace; }
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tr:hover td { background: #fafbfc; }
+
+.answers-cell { max-width: 520px; }
+.answer-item { display: flex; gap: 8px; align-items: baseline; margin: 4px 0; font-size: 12px; line-height: 1.5; }
+.answer-letter { color: #c2410c; font-weight: 800; min-width: 20px; }
+.answer-text { color: #4b5661; }
+
+.admin-footer { text-align: center; padding: 30px 0; color: #77818c; font-size: 12px; border-top: 1px solid #e2e8ee; margin-top: 40px; }
+
+.error-message { color: #c0392b; font-weight: 600; margin-bottom: 12px; }
+
+/* Admin mobile */
+@media (max-width: 760px) {
+  .admin-header { margin: 24px 0 20px; }
+  .admin-header h1 { font-size: 24px; }
+  .admin-stats { gap: 12px; }
+  .stat-card { padding: 16px; }
+  .stat-number { font-size: 22px; }
+  .admin-table-wrap { margin-bottom: 24px; }
+  .admin-table td, .admin-table th { padding: 10px 12px; font-size: 11px; }
+  .answers-cell { max-width: 300px; }
+  .answer-item { flex-direction: column; gap: 2px; align-items: flex-start; font-size: 11px; }
+  .answer-letter { min-width: auto; }
+  .admin-footer { padding: 20px 0; }
+}
