@@ -1,12 +1,17 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { FiPhone } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { questions } from "@/lib/questions";
+import { computeAssessmentResult } from "@/lib/scoring";
+import OnboardCard from "@/components/ui/onboard-card";
 
 type Details = { firstName: string; age: string; phone: string };
 type Answers = Record<number, "A" | "B" | "C" | "D">;
+type FormStep = "details" | "questions" | "onboarding" | "result";
+
 
 const sections = [...new Set(questions.map((q) => q.section))];
 const STORAGE_KEY = "finrock_edfest_assessment";
@@ -26,12 +31,14 @@ function fieldErrorMessage(input: HTMLInputElement): string | undefined {
 }
 
 export default function AssessmentForm() {
-  const [step, setStep] = useState<"details" | "questions" | "success">("details");
+  const [step, setStep] = useState<FormStep>("details");
   const [details, setDetails] = useState<Details>({ firstName: "", age: "", phone: "" });
   const [answers, setAnswers] = useState<Answers>({});
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof Details, string>>>({});
   const [saving, setSaving] = useState(false);
+  const [result, setResult] = useState<ReturnType<typeof computeAssessmentResult> | null>(null);
+  const [animatedScore, setAnimatedScore] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -45,7 +52,7 @@ export default function AssessmentForm() {
       if (saved?.answers && typeof saved.answers === "object") {
         setAnswers(saved.answers);
       }
-      if (saved?.step && ["details", "questions", "success"].includes(saved.step)) {
+      if (saved?.step && ["details", "questions", "onboarding", "result"].includes(saved.step)) {
         setStep(saved.step);
       }
     } catch {
@@ -56,6 +63,9 @@ export default function AssessmentForm() {
   const answeredCount = Object.keys(answers).length;
   const progress = useMemo(() => Math.round((answeredCount / questions.length) * 100), [answeredCount]);
 
+  const displayResult =
+    result ?? (Object.keys(answers).length === questions.length ? computeAssessmentResult(answers) : null);
+
   useEffect(() => {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ details, answers, step }));
@@ -63,6 +73,20 @@ export default function AssessmentForm() {
       // ignore storage errors
     }
   }, [details, answers, step]);
+
+  useEffect(() => {
+    const target = displayResult?.score ?? 0;
+    let frame: number;
+    const start = performance.now();
+    const duration = 900;
+    function tick(now: number) {
+      const p = Math.min((now - start) / duration, 1);
+      setAnimatedScore(Math.floor(p * target));
+      if (p < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [displayResult?.score]);
 
   function updateDetails(field: keyof Details, value: string) {
     setDetails((current) => ({ ...current, [field]: value }));
@@ -114,14 +138,15 @@ export default function AssessmentForm() {
           answers,
         }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Unable to submit your response.");
-      setStep("success");
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Unable to submit your response.");
+      setResult(computeAssessmentResult(answers));
       try {
         sessionStorage.removeItem(STORAGE_KEY);
       } catch {
         // ignore storage errors
       }
+      setStep("onboarding");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -130,18 +155,125 @@ export default function AssessmentForm() {
     }
   }
 
-  if (step === "success") {
+  function handleRetake() {
+    setResult(null);
+    setAnswers({});
+    setDetails({ firstName: "", age: "", phone: "" });
+    setError("");
+    setStep("details");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  if (step === "onboarding") {
     return (
       <main className="page-shell">
-        <div className="success-card">
-          <div className="success-icon">✓</div>
-          <p className="eyebrow">FINROCK ACADEMY · EDFEST</p>   
-          <h1>Thank you, {details.firstName}.</h1>
-          <p className="success-copy">Your assessment has been submitted successfully. We appreciate your time and honest responses.</p>
-          <div className="success-note">Your responses have been securely recorded.</div>
-          <p className="fine-print">This is an educational self-assessment. It does not guarantee trading success or failure.</p>
-        </div>
-        <footer>© {new Date().getFullYear()} FinRock Academy</footer>
+        <OnboardCard
+          step1="Answers Recorded"
+          step2="Analyzing Trading Psychology"
+          step3="Generating Your Profile"
+          duration={2500}
+          onFinish={() => setStep("result")}
+        />
+        <footer className="site-footer">
+          <span>© {new Date().getFullYear()} FinRock Academy</span>
+          <span>Built for learning. Driven by mindset.</span>
+        </footer>
+      </main>
+    );
+  }
+
+  if (step === "result" && displayResult) {
+    const { score: resultScore, label, color, motivation } = displayResult;
+    const pct = Math.round((resultScore / 60) * 100);
+
+    return (
+      <main className="result-page">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key="result"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="result-card"
+          >
+            {/* Animated Checkmark: crisp emerald badge with SVG tick stroke draw */}
+            <div className="result-confirm">
+              <div className="result-check-badge">
+                <svg className="result-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round">
+                  <motion.circle
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.45, ease: "easeOut" }}
+                    stroke="currentColor"
+                    fill="none"
+                    strokeWidth="3"
+                  />
+                  <motion.path
+                    d="M5 13l4 4L19 7"
+                    strokeDasharray={36}
+                    strokeDashoffset={36}
+                    initial={{ strokeDashoffset: 36 }}
+                    animate={{ strokeDashoffset: 0 }}
+                    transition={{ duration: 0.45, delay: 0.15, ease: "easeOut" }}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+              <h1 className="result-greeting">Thank you, {details.firstName}.</h1>
+            </div>
+
+            {/* Animated Radial Score Gauge */}
+            <div className="result-gauge-wrap">
+              <svg className="result-gauge" viewBox="0 0 148 148">
+                <circle className="result-gauge-bg" cx="74" cy="74" r="69" />
+                <motion.circle
+                  className="result-gauge-ring"
+                  cx="74"
+                  cy="74"
+                  r="69"
+                  stroke={color}
+                  strokeDasharray={427}
+                  strokeDashoffset={427 - (427 * pct) / 100}
+                  initial={{ strokeDashoffset: 427 }}
+                  animate={{ strokeDashoffset: 427 - (427 * pct) / 100 }}
+                  transition={{ duration: 0.9, ease: "easeOut" }}
+                />
+              </svg>
+              <div className="result-gauge-center">
+                <span className="result-gauge-value">{animatedScore}</span>
+                <span className="result-gauge-caption">/ 60</span>
+              </div>
+            </div>
+
+            {/* Profile Title */}
+            <h2 className="result-profile">{label}</h2>
+
+            {/* Feedback Block */}
+            <div className="result-feedback">
+              <p>{motivation}</p>
+            </div>
+
+            {/* Educational Disclaimer */}
+            <p className="result-disclaimer">Educational self-assessment only.</p>
+
+            {/* Action: single ghost retake link */}
+            <button className="result-button" onClick={handleRetake} type="button">
+              Retake assessment <span>→</span>
+            </button>
+          </motion.div>
+        </AnimatePresence>
+        <footer className="site-footer">
+          <span>© {new Date().getFullYear()} FinRock Academy</span>
+          <span>Built for learning. Driven by mindset.</span>
+        </footer>
       </main>
     );
   }
