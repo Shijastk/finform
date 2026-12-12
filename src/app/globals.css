@@ -427,8 +427,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, label:has(input:focu
 }
 
 /* ================= ADMIN DASHBOARD (Google Forms Responses style) ================= */
-.gf-shell { padding: 24px 32px; max-width: 6xl; margin-left: auto; margin-right: auto; padding-left: 1rem; padding-right: 1rem; overflow-x: hidden; }
-@media (min-width: 640px) { .gf-shell { padding-left: 1.5rem; padding-right: 1.5rem; } }
+.gf-shell { padding: 24px 1rem; max-width: 1152px; margin-left: auto; margin-right: auto; overflow-x: hidden; }
+@media (min-width: 640px) { .gf-shell { padding: 24px 1.5rem; } }
 
 .gf-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 20px; }
 .gf-header-left { flex: 1; }
